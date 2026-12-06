@@ -24,6 +24,10 @@ describe('App', () => {
     );
     expect(compiled.querySelector('.quick-menu-title')?.textContent).toContain('Options');
     expect(compiled.querySelector('.theme-button')).not.toBeNull();
+    const qrLink = compiled.querySelector<HTMLAnchorElement>('.quick-menu-panel .qr-link');
+    expect(qrLink?.textContent?.trim()).toBe('Code QR');
+    expect(qrLink?.getAttribute('href')).toBe('https://madmoune.github.io/epoque');
+    expect(qrLink?.querySelector('img')?.getAttribute('src')).toBe('assets/epique-qr.png');
   });
 
   it('requires confirmation before executing a protected action', async () => {

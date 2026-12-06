@@ -9,6 +9,7 @@ import {
 import { FirebasePuzzleCatalogService } from '../../shared/firebase/firebase-puzzle-catalog.service';
 import { HomePage } from './home.page';
 import { NEW_GAME_ROUTES } from '../../puzzles/new-games/new-games.catalog';
+import { puzzleMenuFragment } from '../../puzzles/puzzle-catalog';
 import { routes } from '../../app.routes';
 
 describe('HomePage playlist category controls', () => {
@@ -162,35 +163,35 @@ describe('HomePage playlist category controls', () => {
     ).toEqual(['Déduction de Nombre']);
   });
 
-  it('displays the new games in their home section and includes them in playlists', () => {
+  it('displays each reassigned game once in its category and includes it in playlists', () => {
     const fixture = TestBed.createComponent(HomePage);
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
-    const section = root.querySelector('section#nouveaux-jeux');
+    const playlistOptions = fixture.componentInstance.playlistPuzzleOptions();
     const games = [
-      ['/voisins-numerotes', 'Voisins numérotés'],
-      ['/calcul-en-chaine', 'Calcul en chaîne'],
-      ['/triangle-magique', 'Triangle magique'],
-      ['/polygones-etoiles', 'Polygones étoilés'],
-      ['/voie-ferree', 'Voie ferrée'],
-      ['/grille-proprietes', 'Grille de propriétés'],
-      ['/mots-sans-voyelles', 'Mots sans voyelles'],
-      ['/batonnets-de-calcul', 'Bâtonnets de calcul'],
-      ['/grille-operations', 'Grille d’opérations'],
-      ['/ponts-et-iles', 'Ponts et îles'],
-      ['/calcul-code', 'Calcul codé'],
-      ['/mosaique-logique', 'Mosaïque logique'],
+      ['/mots-sans-voyelles', 'Mots sans voyelles', 'mots-langage'],
+      ['/calcul-en-chaine', 'Calcul en chaîne', 'nombres-calcul'],
+      ['/batonnets-de-calcul', 'Bâtonnets de calcul', 'nombres-calcul'],
+      ['/calcul-code', 'Calcul codé', 'nombres-calcul'],
+      ['/grille-proprietes', 'Grille de propriétés', 'grilles-numeriques'],
+      ['/triangle-magique', 'Triangle magique', 'grilles-numeriques'],
+      ['/grille-operations', 'Grille d’opérations', 'grilles-numeriques'],
+      ['/voisins-numerotes', 'Voisins numérotés', 'deduction-logique'],
+      ['/mosaique-logique', 'Mosaïque logique', 'deduction-logique'],
+      ['/polygones-etoiles', 'Polygones étoilés', 'spatial-placement'],
+      ['/voie-ferree', 'Voie ferrée', 'parcours-deplacements'],
+      ['/ponts-et-iles', 'Ponts et îles', 'parcours-deplacements'],
     ] as const;
 
-    expect(root.querySelectorAll('#nouveaux-jeux')).toHaveLength(1);
-    expect(
-      root.querySelector('.category-nav-link[href="#nouveaux-jeux"]')?.textContent?.trim(),
-    ).toBe('Nouveaux jeux');
-    for (const [route, title] of games) {
-      expect(section?.querySelector(`a[href="${route}"] h3`)?.textContent?.trim()).toBe(title);
-      expect(
-        fixture.componentInstance.playlistPuzzleOptions().some((puzzle) => puzzle.route === route),
-      ).toBe(true);
+    expect(root.querySelector('#nouveaux-jeux')).toBeNull();
+    expect(root.querySelector('.category-nav-link[href="#nouveaux-jeux"]')).toBeNull();
+    for (const [route, title, categoryId] of games) {
+      const cards = root.querySelectorAll(`.category-card .puzzle-card[href="${route}"]`);
+      expect(cards).toHaveLength(1);
+      expect(cards[0].querySelector('h3')?.textContent?.trim()).toBe(title);
+      expect(cards[0].closest('.category-card')?.id).toBe(categoryId);
+      expect(playlistOptions.some((puzzle) => puzzle.route === route)).toBe(true);
+      expect(puzzleMenuFragment(`${route}?from=playlist`)).toBe(categoryId);
       expect(
         routes.find((candidate) => candidate.path === route.slice(1))?.loadComponent,
       ).toBeDefined();

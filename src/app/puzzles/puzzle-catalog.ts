@@ -30,85 +30,6 @@ function newGameCard(id: NewGameId): PuzzleCard {
 
 export const PUZZLE_CATEGORIES: readonly PuzzleCategory[] = [
   {
-    id: 'nouveaux-jeux',
-    title: 'Nouveaux jeux',
-    description: 'Découvre les dernières énigmes ajoutées à la collection.',
-    puzzles: [
-      {
-        title: 'Voisins numérotés',
-        description: 'Place huit nombres sur les chaises en respectant une règle de voisinage.',
-        route: '/voisins-numerotes',
-        tag: 'Déduction',
-      },
-      {
-        title: 'Calcul en chaîne',
-        description: 'Suis les opérations dans l’ordre pour trouver le résultat final.',
-        route: '/calcul-en-chaine',
-        tag: 'Calcul',
-      },
-      {
-        title: 'Triangle magique',
-        description: 'Place six chiffres pour égaliser les sommes des trois côtés du triangle.',
-        route: '/triangle-magique',
-        tag: 'Sommes',
-      },
-      {
-        title: 'Polygones étoilés',
-        description: 'Relie les étoiles pour retrouver deux figures géométriques superposées.',
-        route: '/polygones-etoiles',
-        tag: 'Géométrie',
-      },
-      {
-        title: 'Voie ferrée',
-        description: 'Trace une voie continue en respectant les compteurs des lignes et colonnes.',
-        route: '/voie-ferree',
-        tag: 'Parcours',
-      },
-      {
-        title: 'Grille de propriétés',
-        description: 'Place neuf nombres selon les règles de leurs lignes et colonnes.',
-        route: '/grille-proprietes',
-        tag: 'Déduction',
-      },
-      {
-        title: 'Mots sans voyelles',
-        description: 'Retrouve un mot à partir de ses consonnes.',
-        route: '/mots-sans-voyelles',
-        tag: 'Lettres',
-      },
-      {
-        title: 'Bâtonnets de calcul',
-        description: 'Soulève les bâtonnets dans l’ordre pour reconstituer un calcul.',
-        route: '/batonnets-de-calcul',
-        tag: 'Calcul',
-      },
-      {
-        title: 'Grille d’opérations',
-        description: 'Place les chiffres de 1 à 9 pour réussir les quatre égalités de la grille.',
-        route: '/grille-operations',
-        tag: 'Calcul',
-      },
-      {
-        title: 'Ponts et îles',
-        description: 'Passe d’île en île en traversant chaque pont une seule fois.',
-        route: '/ponts-et-iles',
-        tag: 'Parcours',
-      },
-      {
-        title: 'Calcul codé',
-        description: 'Teste des calculs pour retrouver le chiffre caché derrière chaque symbole.',
-        route: '/calcul-code',
-        tag: 'Calcul',
-      },
-      {
-        title: 'Mosaïque logique',
-        description: 'Colorie une grille selon des indices de proportions, de symétrie et de position.',
-        route: '/mosaique-logique',
-        tag: 'Déduction',
-      },
-    ],
-  },
-  {
     id: 'mots-langage',
     title: 'Mots et phrases',
     description: 'Trouve des mots, croise des lettres et reconstitue des phrases.',
@@ -123,6 +44,12 @@ export const PUZZLE_CATEGORIES: readonly PuzzleCategory[] = [
         title: 'Wordle',
         description: 'Trouve le mot de cinq lettres en six essais grâce aux couleurs.',
         route: '/wordle',
+        tag: 'Lettres',
+      },
+      {
+        title: 'Mots sans voyelles',
+        description: 'Retrouve un mot à partir de ses consonnes.',
+        route: '/mots-sans-voyelles',
         tag: 'Lettres',
       },
       {
@@ -246,6 +173,18 @@ export const PUZZLE_CATEGORIES: readonly PuzzleCategory[] = [
         tag: 'Priorités',
       },
       {
+        title: 'Calcul en chaîne',
+        description: 'Suis les opérations dans l’ordre pour trouver le résultat final.',
+        route: '/calcul-en-chaine',
+        tag: 'Calcul',
+      },
+      {
+        title: 'Bâtonnets de calcul',
+        description: 'Soulève les bâtonnets dans l’ordre pour reconstituer un calcul.',
+        route: '/batonnets-de-calcul',
+        tag: 'Calcul',
+      },
+      {
         title: 'Compte est bon',
         description: 'Utilise les nombres disponibles et les opérations pour approcher une cible.',
         route: '/count-is-good',
@@ -258,6 +197,12 @@ export const PUZZLE_CATEGORIES: readonly PuzzleCategory[] = [
         tag: 'Nombres',
       },
       newGameCard('cryptarithms'),
+      {
+        title: 'Calcul codé',
+        description: 'Teste des calculs pour retrouver le chiffre caché derrière chaque symbole.',
+        route: '/calcul-code',
+        tag: 'Calcul',
+      },
     ],
   },
   {
@@ -274,9 +219,21 @@ export const PUZZLE_CATEGORIES: readonly PuzzleCategory[] = [
       },
       newGameCard('skyscrapers'),
       {
+        title: 'Grille de propriétés',
+        description: 'Place neuf nombres selon les règles de leurs lignes et colonnes.',
+        route: '/grille-proprietes',
+        tag: 'Déduction',
+      },
+      {
         title: 'Carré magique',
         description: 'Complète la grille pour atteindre la même somme partout.',
         route: '/magic-square',
+        tag: 'Sommes',
+      },
+      {
+        title: 'Triangle magique',
+        description: 'Place six chiffres pour égaliser les sommes des trois côtés du triangle.',
+        route: '/triangle-magique',
         tag: 'Sommes',
       },
       {
@@ -290,6 +247,12 @@ export const PUZZLE_CATEGORIES: readonly PuzzleCategory[] = [
         title: 'Calcul croisé',
         description: 'Complète une grille où les lignes et les colonnes forment des équations.',
         route: '/crossmath',
+        tag: 'Calcul',
+      },
+      {
+        title: 'Grille d’opérations',
+        description: 'Place les chiffres de 1 à 9 pour réussir les quatre égalités de la grille.',
+        route: '/grille-operations',
         tag: 'Calcul',
       },
       newGameCard('kakuro'),
@@ -331,6 +294,18 @@ export const PUZZLE_CATEGORIES: readonly PuzzleCategory[] = [
         tag: 'Déduction',
       },
       {
+        title: 'Voisins numérotés',
+        description: 'Place huit nombres sur les chaises en respectant une règle de voisinage.',
+        route: '/voisins-numerotes',
+        tag: 'Déduction',
+      },
+      {
+        title: 'Mosaïque logique',
+        description: 'Colorie une grille selon des indices de proportions, de symétrie et de position.',
+        route: '/mosaique-logique',
+        tag: 'Déduction',
+      },
+      {
         title: 'Balance logique',
         description: 'Compare des pierres colorées et déduis leur poids.',
         route: '/weight-deduction',
@@ -368,6 +343,12 @@ export const PUZZLE_CATEGORIES: readonly PuzzleCategory[] = [
         tag: 'Formes',
       },
       {
+        title: 'Polygones étoilés',
+        description: 'Relie les étoiles pour retrouver deux figures géométriques superposées.',
+        route: '/polygones-etoiles',
+        tag: 'Géométrie',
+      },
+      {
         title: 'Cube 3 faces',
         description:
           'Reconstruis trois images sur un coin de cube avec des morceaux de face, d’arête et de coin.',
@@ -392,6 +373,18 @@ export const PUZZLE_CATEGORIES: readonly PuzzleCategory[] = [
         description: 'Reconstruis le chemin continu avec les blocs disponibles.',
         route: '/jigsaw-blocks',
         tag: 'Chemin',
+      },
+      {
+        title: 'Voie ferrée',
+        description: 'Trace une voie continue en respectant les compteurs des lignes et colonnes.',
+        route: '/voie-ferree',
+        tag: 'Parcours',
+      },
+      {
+        title: 'Ponts et îles',
+        description: 'Passe d’île en île en traversant chaque pont une seule fois.',
+        route: '/ponts-et-iles',
+        tag: 'Parcours',
       },
       {
         title: 'Laser',
