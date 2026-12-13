@@ -147,7 +147,7 @@ export class HomePage {
 
   createPlaylist(): void {
     const name = this.newPlaylistName().trim();
-    const userPlaylistCount = this.playlists().filter((playlist) => !playlist.isStatic).length;
+    const userPlaylistCount = this.playlists().length;
     const playlist = this.playlistService.create(name || `Playlist ${userPlaylistCount + 1}`);
 
     this.newPlaylistName.set('');
@@ -155,10 +155,6 @@ export class HomePage {
   }
 
   editPlaylist(playlistId: string): void {
-    if (this.playlistService.find(playlistId)?.isStatic) {
-      return;
-    }
-
     this.editingPlaylistId.set(playlistId);
   }
 
@@ -260,7 +256,7 @@ export class HomePage {
   requestDeletePlaylist(playlistId: string): void {
     const playlist = this.playlistService.find(playlistId);
 
-    if (playlist && !playlist.isStatic) {
+    if (playlist) {
       this.pendingPlaylistDeletionId.set(playlistId);
     }
   }

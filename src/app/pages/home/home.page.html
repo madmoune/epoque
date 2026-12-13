@@ -85,9 +85,6 @@
           <article class="playlist-card">
             <div class="playlist-card-copy">
               <h3>{{ playlist.name }}</h3>
-              @if (playlist.isStatic) {
-                <span class="playlist-static-label">Disponible pour tout le monde</span>
-              }
               <span
                 >{{ playlist.routes.length }} jeu{{ playlist.routes.length > 1 ? 'x' : '' }}</span
               >
@@ -120,18 +117,16 @@
                   playlistProgress(playlist) ? 'Recommencer aléatoirement' : 'Jouer aléatoirement'
                 }}
               </button>
-              @if (!playlist.isStatic) {
-                <button type="button" class="secondary-button" (click)="editPlaylist(playlist.id)">
-                  Modifier
-                </button>
-                <button
-                  type="button"
-                  class="text-button"
-                  (click)="requestDeletePlaylist(playlist.id)"
-                >
-                  Supprimer
-                </button>
-              }
+              <button type="button" class="secondary-button" (click)="editPlaylist(playlist.id)">
+                Modifier
+              </button>
+              <button
+                type="button"
+                class="text-button"
+                (click)="requestDeletePlaylist(playlist.id)"
+              >
+                Supprimer
+              </button>
             </div>
           </article>
         }

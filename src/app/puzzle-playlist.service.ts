@@ -5,7 +5,6 @@ export type PuzzlePlaylist = {
   id: string;
   name: string;
   routes: string[];
-  isStatic?: boolean;
   lastCompletedAt?: number | null;
 };
 
@@ -23,80 +22,7 @@ export type PlaylistProgress = {
   nextRoute: string | null;
 };
 
-export const FINALE_1_PLAYLIST_ID = 'finale-1';
-export const FINALE_2_PLAYLIST_ID = 'finale-2';
-export const STATIC_PLAYLIST_COMPLETION_STORAGE_PREFIX = 'epique-puzzle-playlist-completed-at-';
-
-export const FINALE_1_PLAYLIST_ROUTES = [
-  '/drop-quote',
-  '/anagrams',
-  '/cryptograms',
-  '/sequences',
-  '/crossmath',
-  '/magic-square',
-  '/quick-arithmetic',
-  '/mots-sans-voyelles',
-] as const;
-
-const FINALE_2_FIRST_ROUTES = [
-  '/cryptarithms',
-  '/nim-emission',
-  '/isola',
-  '/hex',
-  '/hidden-phrase',
-  '/ciphers/pigpen',
-  '/ciphers/morse',
-  '/ciphers/braille',
-  '/memory-pieces',
-  '/symbol-pairs',
-  '/count-is-good',
-  '/knights-and-knaves',
-  '/hanging-weights',
-  '/mastermind',
-  '/zebra',
-  '/jigsaw-grid',
-  '/jigsaw-blocks',
-  '/sliding-puzzle',
-  '/rush-hour',
-] as const;
-
-const PREVIOUS_FINALE_2_PLAYLIST_ROUTES = [...FINALE_2_FIRST_ROUTES, '/puzzle-a-cadenas'] as const;
-
-export const FINALE_2_PLAYLIST_ROUTES = [
-  ...FINALE_2_FIRST_ROUTES,
-  '/code-deduction',
-  '/cadenas-mystere',
-] as const;
-
-export const FINALE_1_PLAYLIST: PuzzlePlaylist = {
-  id: FINALE_1_PLAYLIST_ID,
-  name: 'Finale 1',
-  routes: [...FINALE_1_PLAYLIST_ROUTES],
-  isStatic: true,
-  lastCompletedAt: null,
-};
-
-export const FINALE_2_PLAYLIST: PuzzlePlaylist = {
-  id: FINALE_2_PLAYLIST_ID,
-  name: 'Finale 2',
-  routes: [...FINALE_2_PLAYLIST_ROUTES],
-  isStatic: true,
-  lastCompletedAt: null,
-};
-
-export const FINALE_PLAYLISTS = [FINALE_1_PLAYLIST, FINALE_2_PLAYLIST] as const;
-
-/** @deprecated Use FINALE_1_PLAYLIST_ID. */
-export const FINALE_PLAYLIST_ID = FINALE_1_PLAYLIST_ID;
-/** @deprecated Use FINALE_1_PLAYLIST_ROUTES. */
-export const FINALE_PLAYLIST_ROUTES = FINALE_1_PLAYLIST_ROUTES;
-/** @deprecated Use FINALE_1_PLAYLIST. */
-export const FINALE_PLAYLIST = FINALE_1_PLAYLIST;
-
-export function parseStoredPlaylistCompletion(value: string | null | undefined): number | null {
-  const timestamp = Number(value?.trim() || NaN);
-  return isValidCompletionTimestamp(timestamp) ? timestamp : null;
-}
+const REMOVED_PLAYLIST_IDS = new Set(['finale', 'finale-1', 'finale-2']);
 
 function isValidCompletionTimestamp(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0;
@@ -108,11 +34,6 @@ function isValidCompletionTimestamp(value: unknown): value is number {
 export class PuzzlePlaylistService {
   private readonly storageKey = 'epique-puzzle-playlists';
   private readonly progressStorageKey = 'epique-puzzle-playlist-progress';
-  private readonly staticPlaylistIds = new Set([
-    FINALE_1_PLAYLIST_ID,
-    FINALE_2_PLAYLIST_ID,
-    'finale',
-  ]);
   private readonly storage = inject(AppStorageService);
   readonly playlists = signal<PuzzlePlaylist[]>(this.readPlaylists());
   readonly progress = signal<Record<string, PlaylistProgressSnapshot>>(this.readProgress());
@@ -123,10 +44,7 @@ export class PuzzlePlaylistService {
         return;
       }
 
-      if (
-        change.key === this.storageKey ||
-        change.key.startsWith(STATIC_PLAYLIST_COMPLETION_STORAGE_PREFIX)
-      ) {
+      if (change.key === this.storageKey) {
         this.playlists.set(this.readPlaylists());
       }
 
@@ -141,7 +59,6 @@ export class PuzzlePlaylistService {
       id: this.createId(),
       name: name.trim() || 'Nouvelle playlist',
       routes: [],
-      isStatic: false,
       lastCompletedAt: null,
     };
 
@@ -151,10 +68,6 @@ export class PuzzlePlaylistService {
 
   update(id: string, changes: Partial<Pick<PuzzlePlaylist, 'name' | 'routes'>>): void {
     const currentPlaylist = this.find(id);
-
-    if (currentPlaylist?.isStatic) {
-      return;
-    }
 
     this.setPlaylists(
       this.playlists().map((playlist) =>
@@ -178,10 +91,6 @@ export class PuzzlePlaylistService {
   }
 
   remove(id: string): void {
-    if (this.find(id)?.isStatic) {
-      return;
-    }
-
     this.setPlaylists(this.playlists().filter((playlist) => playlist.id !== id));
     this.clearProgress(id);
   }
@@ -215,11 +124,6 @@ export class PuzzlePlaylistService {
 
     if (!savedProgress || savedProgress.index >= savedProgress.order.length) {
       return null;
-    }
-
-    if (this.arraysEqual(savedProgress.routes, PREVIOUS_FINALE_2_PLAYLIST_ROUTES)) {
-      const migrated = this.migrateFinale2Order(playlist, savedProgress.order, savedProgress.index);
-      if (migrated) return { ...migrated, routes: [...playlist.routes] };
     }
 
     if (!this.arraysEqual(savedProgress.routes, playlist.routes)) {
@@ -262,9 +166,8 @@ export class PuzzlePlaylistService {
       return null;
     }
 
-    const migrated = this.migrateFinale2Order(playlist, urlOrder, urlIndex);
-    const order = migrated?.order ?? this.orderForPlaylist(urlOrder, playlist);
-    const index = migrated?.index ?? urlIndex;
+    const order = this.orderForPlaylist(urlOrder, playlist);
+    const index = urlIndex;
 
     if (!order || playlist.routes[order[index]] !== currentRoute) {
       return null;
@@ -291,15 +194,7 @@ export class PuzzlePlaylistService {
       playlist.id === playlistId ? { ...playlist, lastCompletedAt: completedAt } : playlist,
     );
 
-    if (this.find(playlistId)?.isStatic) {
-      this.playlists.set(playlists);
-      this.storage.set(
-        `${STATIC_PLAYLIST_COMPLETION_STORAGE_PREFIX}${playlistId}`,
-        String(completedAt),
-      );
-    } else {
-      this.setPlaylists(playlists);
-    }
+    this.setPlaylists(playlists);
 
     this.clearProgress(playlistId);
   }
@@ -337,26 +232,6 @@ export class PuzzlePlaylistService {
     }
 
     return order;
-  }
-
-  private migrateFinale2Order(
-    playlist: PuzzlePlaylist,
-    order: readonly number[],
-    index: number,
-  ): { index: number; order: number[] } | null {
-    if (
-      playlist.id !== FINALE_2_PLAYLIST_ID ||
-      !this.arraysEqual(playlist.routes, FINALE_2_PLAYLIST_ROUTES) ||
-      !this.isValidOrder(order, PREVIOUS_FINALE_2_PLAYLIST_ROUTES.length)
-    ) {
-      return null;
-    }
-
-    const removed = FINALE_2_FIRST_ROUTES.length;
-    return {
-      index: order.indexOf(removed) < index ? index - 1 : index,
-      order: [...order.filter((routeIndex) => routeIndex !== removed), removed, removed + 1],
-    };
   }
 
   private orderForPlaylist(order: readonly number[], playlist: PuzzlePlaylist): number[] | null {
@@ -422,25 +297,24 @@ export class PuzzlePlaylistService {
       const parsed: unknown = stored ? JSON.parse(stored) : [];
 
       if (!Array.isArray(parsed)) {
-        return this.createStaticPlaylists();
+        return [];
       }
 
       const userPlaylists = parsed
         .filter((value): value is PuzzlePlaylist => this.isPlaylist(value))
-        .filter((playlist) => !this.staticPlaylistIds.has(playlist.id))
+        .filter((playlist) => !REMOVED_PLAYLIST_IDS.has(playlist.id))
         .map((playlist) => ({
           id: playlist.id,
           name: playlist.name.trim() || 'Playlist',
           routes: [...new Set(playlist.routes.filter((route) => route.startsWith('/')))],
-          isStatic: false,
           lastCompletedAt: isValidCompletionTimestamp(playlist.lastCompletedAt)
             ? playlist.lastCompletedAt
             : null,
         }));
 
-      return [...this.createStaticPlaylists(), ...userPlaylists];
+      return userPlaylists;
     } catch {
-      return this.createStaticPlaylists();
+      return [];
     }
   }
 
@@ -454,7 +328,10 @@ export class PuzzlePlaylistService {
       }
 
       return Object.fromEntries(
-        Object.entries(parsed).filter(([, progress]) => this.isProgressSnapshot(progress)),
+        Object.entries(parsed).filter(
+          ([playlistId, progress]) =>
+            !REMOVED_PLAYLIST_IDS.has(playlistId) && this.isProgressSnapshot(progress),
+        ),
       ) as Record<string, PlaylistProgressSnapshot>;
     } catch {
       return {};
@@ -463,23 +340,11 @@ export class PuzzlePlaylistService {
 
   private writePlaylists(playlists: PuzzlePlaylist[]): void {
     try {
-      const userPlaylists = playlists.filter(
-        (playlist) => !this.staticPlaylistIds.has(playlist.id),
-      );
+      const userPlaylists = playlists.filter((playlist) => !REMOVED_PLAYLIST_IDS.has(playlist.id));
       this.storage.set(this.storageKey, JSON.stringify(userPlaylists));
     } catch {
       // Les playlists restent disponibles pendant la session si le stockage est indisponible.
     }
-  }
-
-  private createStaticPlaylists(): PuzzlePlaylist[] {
-    return FINALE_PLAYLISTS.map((playlist) => ({
-      ...playlist,
-      routes: [...playlist.routes],
-      lastCompletedAt: parseStoredPlaylistCompletion(
-        this.storage.get(`${STATIC_PLAYLIST_COMPLETION_STORAGE_PREFIX}${playlist.id}`),
-      ),
-    }));
   }
 
   private isPlaylist(value: unknown): value is PuzzlePlaylist {

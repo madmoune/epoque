@@ -1,11 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { PuzzlePlayHistoryService } from '../../puzzle-play-history.service';
-import {
-  FINALE_1_PLAYLIST_ID,
-  FINALE_2_PLAYLIST_ID,
-  PuzzlePlaylistService,
-} from '../../puzzle-playlist.service';
+import { PuzzlePlaylistService } from '../../puzzle-playlist.service';
 import { FirebasePuzzleCatalogService } from '../../shared/firebase/firebase-puzzle-catalog.service';
 import { HomePage } from './home.page';
 import { NEW_GAME_ROUTES } from '../../puzzles/new-games/new-games.catalog';
@@ -78,7 +74,15 @@ describe('HomePage playlist category controls', () => {
     expect(playlistService.find(playlist.id)).toBeUndefined();
   });
 
-  it('shows both Finale playlists for everyone without edit or delete actions', () => {
+  it('does not show the removed Finale playlists', () => {
+    localStorage.setItem(
+      'epique-puzzle-playlists',
+      JSON.stringify([
+        { id: 'finale-1', name: 'Finale 1', routes: ['/first'] },
+        { id: 'finale-2', name: 'Finale 2', routes: ['/second'] },
+      ]),
+    );
+
     const fixture = TestBed.createComponent(HomePage);
     fixture.detectChanges();
 
@@ -87,30 +91,7 @@ describe('HomePage playlist category controls', () => {
         /^Finale [12]$/.test(card.querySelector('h3')?.textContent?.trim() ?? ''),
     );
 
-    expect(finaleCards).toHaveLength(2);
-    for (const finaleCard of finaleCards) {
-      expect(finaleCard.textContent).toContain('Disponible pour tout le monde');
-      expect(finaleCard.querySelector('.playlist-card-actions')?.textContent).toContain('Jouer');
-      expect(finaleCard.querySelector('.playlist-card-actions')?.textContent).not.toContain(
-        'Modifier',
-      );
-      expect(finaleCard.querySelector('.playlist-card-actions')?.textContent).not.toContain(
-        'Supprimer',
-      );
-    }
-
-    const page = fixture.componentInstance;
-    page.editPlaylist(FINALE_1_PLAYLIST_ID);
-    page.requestDeletePlaylist(FINALE_1_PLAYLIST_ID);
-
-    expect(page.editingPlaylist()).toBeNull();
-    expect(page.pendingPlaylistDeletion()).toBeNull();
-
-    page.editPlaylist(FINALE_2_PLAYLIST_ID);
-    page.requestDeletePlaylist(FINALE_2_PLAYLIST_ID);
-
-    expect(page.editingPlaylist()).toBeNull();
-    expect(page.pendingPlaylistDeletion()).toBeNull();
+    expect(finaleCards).toHaveLength(0);
   });
 
   it('filters the home game cards and their category links without hiding playlist options', () => {
